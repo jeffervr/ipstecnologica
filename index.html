@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPS Tecnológica | Tienda Oficial</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://checkout.wompi.co/widget.js"></script>
+    
+    <style>
+        :root { 
+            --azul: #003366; 
+            --azul-claro: #00AEEF; 
+            --gris: #F4F6F8; 
+            --blanco: #ffffff;
+            --negro: #111;
+            --rojo: #E63946;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--gris); margin: 0; display: flex; flex-direction: column; min-height: 100vh; color: #333; }
+
+        /* --- NAVBAR --- */
+        .navbar { background: var(--blanco); padding: 10px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .brand img { height: 55px; }
+        .brand-text h1 { font-size: 1.2rem; margin: 0; color: var(--azul); font-weight: 800; }
+        .brand-text small { color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .menu a { margin-left: 20px; text-decoration: none; color: var(--azul); font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .menu a:hover { color: var(--azul-claro); }
+        
+        .main-content { flex: 1; }
+
+        /* --- VISTAS GENERALES --- */
+        .view-section { display: none; animation: fadeIn 0.5s; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- TIENDA --- */
+        .hero { background: linear-gradient(135deg, var(--azul) 0%, #001f3f 100%); color: white; text-align: center; padding: 60px 20px; border-radius: 0 0 30px 30px; margin-bottom: 40px; }
+        .slider-container { position: relative; width: 100%; height: 350px; overflow: hidden; margin-bottom: 30px; border-radius: 0 0 30px 30px; }
+        .slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; }
+        .slide.active { opacity: 1; }
+        .slide-content { text-align: center; color: white; background: rgba(0, 51, 102, 0.7); padding: 30px; border-radius: 10px; backdrop-filter: blur(5px); }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .filter-bar { text-align: center; margin-bottom: 30px; overflow-x: auto; white-space: nowrap; padding: 10px; }
+        .filter-btn { background: white; border: 1px solid #ddd; padding: 8px 25px; border-radius: 20px; cursor: pointer; margin: 0 5px; font-weight: 600; color: #555; transition: 0.3s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--azul); color: white; border-color: var(--azul); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; padding-bottom: 50px; }
+        .card { background: white; border-radius: 15px; padding: 20px; text-align: center; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 180px; object-fit: contain; margin-bottom: 15px; }
+        
+        .badge-discount { position: absolute; top: 15px; right: 15px; background: var(--rojo); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .old-price { text-decoration: line-through; color: #bbb; font-size: 0.9rem; margin-right: 8px; }
+        .new-price { color: var(--azul); font-size: 1.3rem; font-weight: 800; }
+        .btn { background: var(--azul); color: white; border: none; padding: 10px; width: 100%; border-radius: 50px; cursor: pointer; font-weight: 600; margin-top: 15px; transition: 0.3s; }
+        .btn:hover { background: var(--azul-claro); }
+
+        /* --- PAGINAS DE TEXTO (POLITICAS Y ENVIOS) --- */
+        .info-page { background: white; max-width: 900px; margin: 40px auto; padding: 40px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .info-page h2 { color: var(--azul); border-bottom: 3px solid var(--azul-claro); padding-bottom: 15px; margin-bottom: 25px; }
+        .info-page h3 { color: var(--azul); margin-top: 30px; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .info-page p, .info-page li { line-height: 1.6; color: #555; margin-bottom: 15px; }
+        .info-page ul { padding-left: 20px; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .info-table th { background: var(--azul); color: white; padding: 12px; text-align: left; }
+        .info-table td { border-bottom: 1px solid #eee; padding: 12px; }
+        .highlight-box { background: #e3f2fd; border-left: 5px solid var(--azul-claro); padding: 20px; margin: 20px 0; border-radius: 5px; }
+
+        /* --- FOOTER --- */
+        .footer { background: var(--negro); color: white; padding: 60px 20px 20px; margin-top: auto; border-top: 5px solid var(--azul); }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .footer h3 { color: var(--azul-claro); margin-bottom: 20px; text-transform: uppercase; font-size: 1rem; letter-spacing: 1px; }
+        .footer ul { list-style: none; padding: 0; }
+        .footer li { margin-bottom: 10px; color: #ccc; font-size: 0.9rem; }
+        .footer a { color: #ccc; text-decoration: none; transition: 0.3s; cursor: pointer; }
+        .footer a:hover { color: var(--azul-claro); text-decoration: underline; }
+        .social-icons a { font-size: 1.8rem; margin-right: 15px; text-decoration: none; }
+        .copyright { text-align: center; border-top: 1px solid #333; margin-top: 40px; padding-top: 20px; color: #777; font-size: 0.8rem; }
+
+        /* --- MODALES Y TABLAS --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; overflow-y: auto; }
+        .modal-content { background: white; width: 90%; max-width: 700px; margin: 5% auto; padding: 30px; border-radius: 15px; position: relative; }
+        .close { position: absolute; right: 20px; top: 20px; cursor: pointer; font-size: 24px; }
+        
+        .cart-table { width: 100%; border-collapse: collapse; }
+        .cart-table td { padding: 15px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        .cart-item-info { display: flex; align-items: center; gap: 15px; }
+        .cart-item-info img { width: 50px; height: 50px; object-fit: contain; border: 1px solid #eee; border-radius: 5px; }
+        
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .float-ws { position: fixed; bottom: 30px; right: 30px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.3); text-decoration: none; }
+        
+        /* ADMIN */
+        .admin-view { background: white; padding: 30px; border-radius: 10px; max-width: 1000px; margin: 40px auto; }
+        table.admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table.admin-table th { background: var(--azul); color: white; padding: 12px; text-align: left; }
+        table.admin-table td { border-bottom: 1px solid #eee; padding: 12px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand" onclick="cambiarVista('store')">
+            <img src="https://i.postimg.cc/FHx0zJC6/logo.png" alt="Logo">
+            <div class="brand-text">
+                <h1>IPS TECNOLÓGICA</h1>
+                <small>Soluciones Informáticas</small>
+            </div>
+        </div>
+        <div class="menu">
+            <a onclick="cambiarVista('store')">Inicio</a>
+            <a onclick="verCarrito()"><i class="fas fa-shopping-cart"></i> <span id="cart-count" style="background:var(--rojo); color:white; padding:2px 6px; border-radius:50%; font-size:0.8rem;">0</span></a>
+            <a onclick="abrirLogin()">Admin</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        
+        <div id="view-store" class="view-section active">
+            <div class="slider-container">
+                <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');">
+                    <div class="slide-content"><h2>Tecnología Profesional</h2><p>Lo mejor en hardware para tu empresa u hogar</p></div>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1550009158-9ebf69173e03?ixlib=rb-1.2.1&auto=format&fit=crop&w=2001&q=80');">
+                    <div class="slide-content"><h2>Soporte Técnico</h2><p>Mantenimiento especializado </p></div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div id="filter-container" class="filter-bar">
+                    <button class="filter-btn active" onclick="filtrar('Todos', this)">Todos</button>
+                </div>
+                <div id="loading" style="text-align:center; padding:50px;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--azul);"></i></div>
+                <div id="grid-productos" class="grid"></div>
+            </div>
+        </div>
+
+        <div id="view-policies" class="view-section container">
+            <div class="info-page">
+                <h2><i class="fas fa-shield-alt"></i> Política de Garantía</h2>
+                <p><strong>1. Objetivo:</strong> Establecer los términos para hacer efectiva la garantía legal de conformidad con la Ley 1480 de 2011.</p>
+                
+                <h3>3. Duración de la Garantía</h3>
+                <table class="info-table">
+                    <tr><th>Categoría</th><th>Duración</th></tr>
+                    <tr><td>Accesorios y Periféricos (Mouse, Cables)</td><td>3 meses</td></tr>
+                    <tr><td>Componentes Internos (RAM, Discos)</td><td>6 meses</td></tr>
+                    <tr><td>Equipos Principales (PC, Monitores)</td><td>12 meses</td></tr>
+                </table>
+
+                <h3>4. Cobertura</h3>
+                <p>Cubre defectos de fabricación. IPS TECNOLÓGICA reparará sin costo o repondrá el producto si la falla persiste.</p>
+
+                <h3>5. Exclusiones (NO Cubre)</h3>
+                <ul>
+                    <li>Daños Físicos: Golpes, roturas, abolladuras.</li>
+                    <li>Fallas por Líquidos: Humedad o derrames.</li>
+                    <li>Malas conexiones eléctricas (sin polo a tierra).</li>
+                    <li>Intervención de terceros no autorizados.</li>
+                    <li>Software: Virus, desconfiguración o software ilegal.</li>
+                </ul>
+
+                <button class="btn" style="width:auto;" onclick="cambiarVista('store')">Volver a la Tienda</button>
+            </div>
+        </div>
+
+        <div id="view-delivery" class="view-section container">
+            <div class="info-page">
+                <h2><i class="fas fa-shipping-fast"></i> Logística y Envíos</h2>
+                
+                <div class="highlight-box">
+                    <h3><i class="fas fa-laptop-code"></i> 1. Productos Digitales (Licencias)</h3>
+                    <p>Entrega inmediata tras verificar el pago.</p>
+                    <ul>
+                        <li><strong>Tiempo:</strong> 1 a 5 horas máximo.</li>
+                        <li><strong>Medio:</strong> Correo electrónico o WhatsApp.</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box" style="border-color: var(--azul); background: #f4f6f8;">
+                    <h3><i class="fas fa-box-open"></i> 2. Productos Físicos</h3>
+                    
+                    <h4>A. Envíos en Cali</h4>
+                    <ul>
+                        <li><strong>Tiempo:</strong> 1 a 3 días hábiles.</li>
+                        <li><strong>Costo:</strong> <span style="color:green; font-weight:bold;">¡GRATIS!</span> Domicilio incluido.</li>
+                    </ul>
+
+                    <h4>B. Envíos Nacionales (Fuera de Cali)</h4>
+                    <ul>
+                        <li><strong>Tiempo:</strong> 3 a 5 días hábiles.</li>
+                        <li><strong>Costo:</strong> Adicional (Contra entrega). Se cotiza con transportadoras (Interrapidísimo, Servientrega, TCC).</li>
+                    </ul>
+                </div>
+                
+                <button class="btn" style="width:auto;" onclick="cambiarVista('store')">Volver a la Tienda</button>
+            </div>
+        </div>
+
+        <div id="view-admin" class="view-section container">
+            <div class="admin-view">
+                <h2>Panel Administrativo</h2>
+                <div style="margin-bottom:20px;">
+                    <button class="btn" style="width:auto; background:#666;" onclick="cambiarVista('store')">Salir</button>
+                    <button class="btn" style="width:auto;" onclick="cargarVentas()">Actualizar</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead><tr><th>ID</th><th>Cliente</th><th>Dirección</th><th>Mapa</th><th>Total</th><th>Estado</th></tr></thead>
+                        <tbody id="body-ventas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <a href="https://wa.me/573105825843" class="float-ws" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <img src="https://i.postimg.cc/FHx0zJC6/logo.png" style="height: 60px; background: white; padding: 5px; border-radius: 5px; margin-bottom: 20px;">
+                <p>Expertos en tecnología, hardware y licencias de software en Colombia.</p>
+            </div>
+            <div>
+                <h3>Información</h3>
+                <ul>
+                    <li><a onclick="cambiarVista('policies')">Políticas de Garantía</a></li>
+                    <li><a onclick="cambiarVista('delivery')">Tiempos de Entrega</a></li>
+                    <li><a onclick="cambiarVista('store')">Catálogo de Productos</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Contacto</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> Av. Circunvalar, Cali</li>
+                    <li><i class="fab fa-whatsapp"></i> 310 582 5843</li>
+                    <li><i class="fas fa-envelope"></i> istecnologica@hotmail.com</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Síguenos</h3>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/IPSTECNOLOGICAS/" target="_blank"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/ipstecnologica/" target="_blank"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright"><p>© 2024 IPS TECNOLÓGICA. Todos los derechos reservados.</p></div>
+    </footer>
+
+    <div id="modal-cart" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModales()">×</span>
+            <h2 style="color:var(--azul);">Tu Carrito</h2>
+            <div id="cart-container"></div>
+            <div style="text-align:right; margin-top:20px; font-weight:bold; font-size:1.2rem;">Total: $<span id="total-monto">0</span></div>
+            <button class="btn" onclick="abrirCheckout()">Ir a Pagar</button>
+        </div>
+    </div>
+
+    <div id="modal-checkout" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModales()">×</span>
+            <h2 style="color:var(--azul);">Confirmar Pedido</h2>
+            
+            <div style="background:#f9f9f9; padding:15px; border-radius:10px; margin-bottom:15px;">
+                <strong>Resumen:</strong>
+                <div id="checkout-lista"></div>
+                <hr style="border:0; border-top:1px solid #ddd; margin:10px 0;">
+                <div style="text-align:right;"><strong>Total: $<span id="checkout-total">0</span></strong></div>
+            </div>
+
+            <form onsubmit="enviarPedido(event)">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <input type="text" id="nombre" placeholder="Nombre Completo" required>
+                    <input type="tel" id="telefono" placeholder="Celular" required>
+                </div>
+                <input type="email" id="email" placeholder="Correo" required>
+                
+                <h4 style="margin:15px 0 5px; font-size:0.9rem;">Ubicación:</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <select id="departamento" onchange="cargarCiudades()"><option value="">Departamento</option></select>
+                    <select id="ciudad" onchange="calcEnvio()"><option value="">Ciudad</option></select>
+                </div>
+                <input type="text" id="direccion" placeholder="Dirección Exacta" required>
+                <p id="envio-info" style="color:green; font-size:0.8rem; margin-top:5px;">Seleccione ciudad</p>
+
+                <h4 style="margin:15px 0 5px; font-size:0.9rem;">Pago:</h4>
+                <select id="pago" onchange="validarPago()">
+                    <option value="Wompi">Wompi (Tarjetas/Nequi/PSE)</option>
+                    <option value="Nequi">Nequi (QR)</option>
+                    <option value="Davivienda">Davivienda (QR)</option>
+                    <option value="Otro">Otro (WhatsApp)</option>
+                </select>
+
+                <div id="qr-box" style="display:none; text-align:center; margin:10px 0;">
+                    <img id="qr-img" src="" style="width:180px; border-radius:10px;">
+                </div>
+
+                <button type="submit" id="btn-pagar" class="btn">Confirmar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-login" class="modal">
+        <div class="modal-content" style="text-align:center; max-width:400px;">
+            <span class="close" onclick="cerrarModales()">×</span>
+            <h3>Admin</h3>
+            <input type="password" id="admin-pass" placeholder="Contraseña">
+            <button class="btn" onclick="loginAdmin()">Entrar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- PEGA AQUI TU URL DEL APPS SCRIPT ---
+        const API_URL = "https://script.google.com/macros/s/AKfycbzqdsMdxeYX6xGPm6R0KMV9nSZzrafcBRXSIP3lnPWSyIHd0PRvW_a2f2tFLEuKGZ09/exec";
+        const WOMPI_KEY = "pub_prod_Ozbwnf5xv9MfiVSy9ycPMAsTlSkaKhV2";
+
+        // DATOS GEOGRAFICOS
+        const colombia = {
+            "Valle del Cauca": ["Cali", "Palmira", "Buga", "Tuluá", "Jamundí", "Yumbo"],
+            "Antioquia": ["Medellín", "Envigado", "Bello", "Itagüí"],
+            "Cundinamarca": ["Bogotá", "Soacha", "Chía", "Zipaquirá"],
+            "Atlántico": ["Barranquilla", "Soledad"],
+            "Santander": ["Bucaramanga", "Floridablanca"],
+            "Risaralda": ["Pereira", "Dosquebradas"]
+        };
+
+        let productos = [], carrito = [], categorias = new Set();
+        let slideIndex = 0;
+
+        window.onload = () => {
+            if(API_URL.includes("PEGAR")) alert("Falta API URL"); else fetchProductos();
+            iniciarSlider();
+            cargarDeptos();
+        };
+
+        // --- NAVEGACION SPA ---
+        function cambiarVista(vista) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + vista).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // --- SLIDER ---
+        function iniciarSlider() {
+            const slides = document.querySelectorAll('.slide');
+            setInterval(() => {
+                slides[slideIndex].classList.remove('active');
+                slideIndex = (slideIndex + 1) % slides.length;
+                slides[slideIndex].classList.add('active');
+            }, 5000);
+        }
+
+        // --- UBICACION ---
+        function cargarDeptos() {
+            const sel = document.getElementById('departamento');
+            Object.keys(colombia).forEach(d => {
+                const opt = document.createElement('option'); opt.value=d; opt.innerText=d; sel.appendChild(opt);
+            });
+        }
+        function cargarCiudades() {
+            const d = document.getElementById('departamento').value;
+            const c = document.getElementById('ciudad');
+            c.innerHTML = '<option value="">Ciudad</option>';
+            if(colombia[d]) colombia[d].forEach(city => {
+                const opt = document.createElement('option'); opt.value=city; opt.innerText=city; c.appendChild(opt);
+            });
+            calcEnvio();
+        }
+
+        async function fetchProductos() {
+            try {
+                const res = await fetch(API_URL + "?op=leerProductos");
+                productos = await res.json();
+                productos.forEach(p => { if(p.Categoria) categorias.add(p.Categoria); });
+                renderFiltros(); renderProductos(productos);
+            } catch(e) {}
+        }
+
+        function renderFiltros() {
+            const cont = document.getElementById('filter-container');
+            categorias.forEach(cat => {
+                const btn = document.createElement('button'); btn.className = 'filter-btn'; btn.innerText = cat;
+                btn.onclick = () => { document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderProductos(cat==='Todos'?productos:productos.filter(p=>p.Categoria===cat)); };
+                cont.appendChild(btn);
+            });
+        }
+
+        function renderProductos(lista) {
+            const grid = document.getElementById('grid-productos');
+            document.getElementById('loading').style.display = 'none';
+            if(lista.length===0) { grid.innerHTML="<p>Sin productos</p>"; return; }
+            grid.innerHTML = lista.map(p => {
+                const precio = parseInt(p.Precio);
+                const desc = p.Descuento ? parseInt(p.Descuento) : 0;
+                let final = desc > 0 ? precio - (precio * (desc/100)) : precio;
+                let htmlP = desc > 0 ? `<span class="old-price">$${precio.toLocaleString()}</span> <span class="new-price">$${final.toLocaleString()}</span>` : `<span class="new-price">$${precio.toLocaleString()}</span>`;
+                let badge = desc > 0 ? `<div class="badge-discount">-${desc}% OFF</div>` : '';
+                return `<div class="card">${badge}<img src="${p.ImagenURL}" onerror="this.src='https://via.placeholder.com/200'"><h3>${p.Nombre}</h3><div>${htmlP}</div><button class="btn" onclick="addCart('${p.ID}', ${final})">Agregar</button></div>`;
+            }).join('');
+        }
+
+        function addCart(id, precio) {
+            const p = productos.find(x=>x.ID==id);
+            carrito.push({...p, Precio: precio, qty: 1});
+            document.getElementById('cart-count').innerText = carrito.length;
+            alert("Agregado");
+        }
+
+        function verCarrito() {
+            const cont = document.getElementById('cart-container');
+            let total = 0;
+            if(carrito.length===0) { cont.innerHTML="Vacío"; document.getElementById('modal-cart').style.display='block'; return; }
+            let html = `<table class="cart-table">`;
+            carrito.forEach((c,i) => {
+                total += c.Precio;
+                html += `<tr><td><div class="cart-item-info"><img src="${c.ImagenURL}"><div><b>${c.Nombre}</b><br>$${c.Precio.toLocaleString()}</div></div></td><td align="right"><i class="fas fa-trash" style="color:red; cursor:pointer;" onclick="delItem(${i})"></i></td></tr>`;
+            });
+            html += `</table>`;
+            cont.innerHTML = html;
+            document.getElementById('total-monto').innerText = total.toLocaleString();
+            document.getElementById('modal-cart').style.display='block';
+        }
+
+        function delItem(i) { carrito.splice(i,1); verCarrito(); document.getElementById('cart-count').innerText = carrito.length; }
+
+        function abrirCheckout() {
+            cerrarModales();
+            const div = document.getElementById('checkout-lista');
+            let total = 0, html = `<table style="width:100%; font-size:0.9rem;">`;
+            carrito.forEach(c => { total+=c.Precio; html+=`<tr><td>${c.Nombre}</td><td align="right">$${c.Precio.toLocaleString()}</td></tr>`; });
+            html += `</table>`;
+            div.innerHTML = html;
+            document.getElementById('checkout-total').innerText = total.toLocaleString();
+            document.getElementById('modal-checkout').style.display='block';
+            validarPago();
+        }
+
+        function calcEnvio() {
+            const c = document.getElementById('ciudad').value;
+            const t = document.getElementById('envio-info');
+            t.innerText = c==='Cali'?"Envío Gratis":"Envío Nacional (Contra Entrega)";
+            t.style.color = c==='Cali'?'green':'#E67e22';
+        }
+
+        function validarPago() {
+            const m = document.getElementById('pago').value;
+            const tot = parseInt(document.getElementById('checkout-total').innerText.replace(/\./g,''));
+            const qr = document.getElementById('qr-box'), img = document.getElementById('qr-img'), btn = document.getElementById('btn-pagar');
+            btn.disabled=false; qr.style.display='none'; btn.innerText="Confirmar Pedido";
+            if(m==='Nequi') { if(tot>2000000) btn.disabled=true; else { img.src="https://i.postimg.cc/x8gyGMs6/Nequi.png"; qr.style.display='block'; } }
+            if(m==='Davivienda') { img.src="https://i.postimg.cc/fTBBYnpy/Davivienda.png"; qr.style.display='block'; }
+            if(m==='Wompi') { if(tot>500000) btn.disabled=true; else btn.innerText="Pagar con Wompi"; }
+            if(m==='Otro') btn.innerText="Coordinar WhatsApp";
+        }
+
+        async function enviarPedido(e) {
+            e.preventDefault();
+            const m = document.getElementById('pago').value;
+            const totStr = document.getElementById('checkout-total').innerText;
+            const totNum = parseInt(totStr.replace(/\./g,''));
+            const btn = document.getElementById('btn-pagar');
+            btn.disabled=true; btn.innerText="Procesando...";
+
+            const ped = {
+                cliente: {
+                    nombre: document.getElementById('nombre').value,
+                    telefono: document.getElementById('telefono').value,
+                    email: document.getElementById('email').value,
+                    departamento: document.getElementById('departamento').value,
+                    ciudad: document.getElementById('ciudad').value,
+                    direccion: document.getElementById('direccion').value
+                },
+                carrito: carrito, total: totStr, pago: m, costoEnvio: document.getElementById('envio-info').innerText
+            };
+
+            try {
+                const res = await fetch(API_URL, { method:'POST', body:JSON.stringify({op:'nuevoPedido', payload:ped}) });
+                const data = await res.json();
+                
+                if(m==='Wompi') {
+                    var chk = new WidgetCheckout({ currency:'COP', amountInCents:totNum*100, reference:data.id, publicKey:WOMPI_KEY, redirectUrl:window.location.href });
+                    chk.open(function(r){ alert("Pago OK"); location.reload(); });
+                } else {
+                    const msg = `Hola IPS, realicé el pedido ${data.id}. Ya revisé mi correo y llegó la factura.`;
+                    window.open(`https://wa.me/573105825843?text=${encodeURIComponent(msg)}`, '_blank');
+                    alert("Pedido creado exitosamente.");
+                    location.reload();
+                }
+            } catch(e) { console.error(e); alert("Error"); btn.disabled=false; }
+        }
+
+        function abrirLogin() { document.getElementById('modal-login').style.display='block'; }
+        function loginAdmin() { if(document.getElementById('admin-pass').value==="admin123") { cerrarModales(); cambiarVista('admin'); cargarVentas(); } else alert("Error"); }
+        async function cargarVentas() {
+            const tb = document.getElementById('body-ventas');
+            tb.innerHTML = "<tr><td colspan='6'>Cargando...</td></tr>";
+            const res = await fetch(API_URL + "?op=leerVentas");
+            const data = await res.json();
+            tb.innerHTML = data.map(v => `
+                <tr><td>${v.ID}</td><td>${v.Cliente}<br><small>${v.Telefono}</small></td>
+                <td>${v.Direccion}<br><small>${v.Ciudad}</small></td>
+                <td><a href="${v.Link_GPS}" target="_blank" style="color:var(--azul-claro);font-weight:bold;">Mapa</a></td>
+                <td>${v.Total}</td>
+                <td><select onchange="cambiarEstado('${v.ID}', this.value, '${v.Email}', '${v.Cliente}', '${v.Telefono}')"><option>${v.Estado}</option><option>Pagado</option><option>Enviado</option></select></td></tr>`).join('');
+        }
+        async function cambiarEstado(id, est, email, nom, tel) {
+            if(!confirm("¿Cambiar estado?")) return;
+            fetch(API_URL, { method:'POST', body:JSON.stringify({op:'cambiarEstado', id, estado:est, email, cliente:nom}) });
+            window.open(`https://wa.me/57${tel}?text=Hola ${nom}, pedido ${id}: ${est}`, '_blank');
+        }
+        function cerrarModales() { document.querySelectorAll('.modal').forEach(m => m.style.display='none'); }
+    </script>
+</body>
+</html>

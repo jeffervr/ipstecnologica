@@ -1,0 +1,273 @@
+<script>
+  let products = [];
+  let cart = JSON.parse(localStorage.getItem('ips_cart')) || [];
+  const WOMPI_KEY = 'pub_prod_Ozbwnf5xv9MfiVSy9ycPMAsTlSkaKhV2';
+
+  // --- INICIALIZACIÓN ---
+  window.onload = function() {
+    updateCartCount();
+    google.script.run.withSuccessHandler(renderProducts).getProducts();
+  };
+
+  function renderProducts(data) {
+    products = data;
+    const grid = document.getElementById('product-grid');
+    grid.innerHTML = '';
+    
+    if(products.length === 0) {
+      grid.innerHTML = '<p>No hay productos cargados en la base de datos.</p>';
+      return;
+    }
+
+    products.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'product-card';
+      // Fallback de imagen si está vacía
+      const img = p.img ? p.img : 'https://via.placeholder.com/200?text=Sin+Imagen';
+      
+      div.innerHTML = `
+        <img src="${img}" class="product-img">
+        <h3>${p.name}</h3>
+        <p style="font-size: 0.9rem; color: #666;">${p.desc}</p>
+        <div>
+          ${p.discount > 0 ? `<span class="discount">$${p.price.toLocaleString()}</span>` : ''}
+          <span class="price">$${(p.price - p.discount).toLocaleString()}</span>
+        </div>
+        <button class="btn-add" onclick="addToCart('${p.id}')">Agregar al Carrito</button>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  // --- CARRITO ---
+  function addToCart(id) {
+    const prod = products.find(p => p.id == id);
+    const existing = cart.find(i => i.id == id);
+    
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({
+        id: prod.id,
+        name: prod.name,
+        price: prod.price - prod.discount,
+        qty: 1
+      });
+    }
+    saveCart();
+    alert('Producto agregado');
+  }
+
+  function saveCart() {
+    localStorage.setItem('ips_cart', JSON.stringify(cart));
+    updateCartCount();
+  }
+
+  function updateCartCount() {
+    document.getElementById('cart-count').innerText = cart.reduce((acc, item) => acc + item.qty, 0);
+  }
+
+  function openCart() {
+    const container = document.getElementById('cart-items');
+    container.innerHTML = '';
+    let total = 0;
+    
+    cart.forEach((item, idx) => {
+      const sub = item.price * item.qty;
+      total += sub;
+      container.innerHTML += `
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+          <div>${item.name} (x${item.qty})</div>
+          <div>$${sub.toLocaleString()} 
+            <i class="fas fa-trash" style="color:red; cursor:pointer; margin-left:10px;" onclick="removeFromCart(${idx})"></i>
+          </div>
+        </div>
+      `;
+    });
+    
+    document.getElementById('cart-total-amount').innerText = total.toLocaleString();
+    document.getElementById('cart-modal').style.display = 'block';
+  }
+
+  function removeFromCart(idx) {
+    cart.splice(idx, 1);
+    saveCart();
+    openCart();
+  }
+
+  // --- CHECKOUT Y REGLAS DE PAGO ---
+  function openCheckout() {
+    closeModal('cart-modal');
+    document.getElementById('checkout-modal').style.display = 'block';
+    calcShipping();
+  }
+  
+  function getCartTotal() {
+    return cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+  }
+
+  function calcShipping() {
+    const city = document.getElementById('c-city').value;
+    const msg = document.getElementById('shipping-msg');
+    if(city === 'Cali') {
+      msg.innerText = "Envío GRATIS en Cali (Entrega inmediata)";
+    } else {
+      msg.innerText = "Envío Nacional: Costo variable (1-5 días hábiles). Se coordina pago contra entrega del flete.";
+    }
+  }
+
+  function togglePaymentInfo() {
+    const method = document.querySelector('input[name="payment"]:checked').value;
+    const display = document.getElementById('payment-display');
+    const total = getCartTotal();
+    
+    display.classList.remove('hidden');
+    display.innerHTML = '';
+
+    // REGLA: WOMPI Max $500,000
+    if (method === 'Wompi') {
+      if (total > 500000) {
+        display.innerHTML = '<p style="color:red;">El pago por Wompi no puede superar $500.000 COP por día. Seleccione otro método.</p>';
+        document.querySelector('.btn-checkout').disabled = true;
+      } else {
+        // Simulación de botón Wompi (En Web App real se requiere integración backend compleja, aquí usamos Link/Widget)
+        // Nota: Wompi Widget requiere script externo, aquí simulamos el flujo.
+        display.innerHTML = `
+          <p>Paga seguro con tus tarjetas o PSE usando Wompi.</p>
+          <div style="background:#f0f0f0; padding:10px; border-radius:5px; text-align:center;">
+             <i class="fas fa-lock"></i> Al confirmar, se generará el link de pago Wompi.
+          </div>
+        `;
+        document.querySelector('.btn-checkout').disabled = false;
+      }
+    } 
+    // REGLA: NEQUI Max $2,000,000
+    else if (method === 'Nequi') {
+      if (total > 2000000) {
+        display.innerHTML = '<p style="color:red;">El pago por Nequi QR tiene un tope de $2.000.000 COP. Seleccione Davivienda.</p>';
+        document.querySelector('.btn-checkout').disabled = true;
+      } else {
+        display.innerHTML = `
+          <p>Escanea el QR para pagar:</p>
+          <img src="https://i.postimg.cc/x8gyGMs6/Nequi.png" class="qr-img">
+          <p style="text-align:center;">Envía el comprobante al finalizar.</p>
+        `;
+        document.querySelector('.btn-checkout').disabled = false;
+      }
+    }
+    else if (method === 'Davivienda') {
+      display.innerHTML = `
+        <p>Sin límite de monto. Escanea QR Davivienda:</p>
+        <img src="https://i.postimg.cc/fTBBYnpy/Davivienda.png" class="qr-img">
+      `;
+      document.querySelector('.btn-checkout').disabled = false;
+    }
+    else {
+      display.innerHTML = `<p>Un asesor se pondrá en contacto contigo vía WhatsApp para coordinar el pago.</p>`;
+      document.querySelector('.btn-checkout').disabled = false;
+    }
+  }
+
+  function handleCheckout(e) {
+    e.preventDefault();
+    const btn = document.querySelector('.btn-checkout');
+    if(btn.disabled) return;
+
+    document.getElementById('loader').classList.remove('hidden');
+    
+    const orderData = {
+      client: {
+        name: document.getElementById('c-name').value,
+        phone: document.getElementById('c-phone').value,
+        email: document.getElementById('c-email').value,
+        city: document.getElementById('c-city').value,
+        address: document.getElementById('c-address').value
+      },
+      cart: cart,
+      total: getCartTotal(),
+      paymentMethod: document.querySelector('input[name="payment"]:checked').value
+    };
+
+    google.script.run.withSuccessHandler(orderSuccess).processOrder(orderData);
+  }
+
+  function orderSuccess(res) {
+    document.getElementById('loader').classList.add('hidden');
+    closeModal('checkout-modal');
+    cart = [];
+    saveCart();
+    
+    // Si eligió Wompi, redirigir o mostrar link real si se hubiera generado. 
+    // Aquí mostramos confirmación.
+    alert('¡Pedido Confirmado! ID: ' + res.orderId + '\nSe ha enviado la factura a tu correo.');
+    
+    // Opcional: Redirigir a WhatsApp para enviar comprobante
+    const msg = `Hola, acabo de hacer el pedido ${res.orderId} en IPS Tecnológica.`;
+    window.open(`https://wa.me/573105825843?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  // --- ADMIN ---
+  function openAdminLogin() {
+    document.getElementById('login-modal').style.display = 'block';
+  }
+
+  function submitAdminLogin() {
+    const p = document.getElementById('admin-pass').value;
+    google.script.run.withSuccessHandler(verifyAdmin).checkAdmin(p);
+  }
+
+  function verifyAdmin(isValid) {
+    if (isValid) {
+      closeModal('login-modal');
+      document.getElementById('home').style.display = 'none';
+      document.getElementById('admin-panel').classList.remove('hidden');
+      loadAdminData();
+    } else {
+      alert('Contraseña incorrecta');
+    }
+  }
+
+  function loadAdminData() {
+    google.script.run.withSuccessHandler(renderAdminTable).getAdminReport();
+  }
+
+  function renderAdminTable(data) {
+    const tbody = document.getElementById('sales-body');
+    tbody.innerHTML = '';
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.id}</td>
+        <td>${row.date}</td>
+        <td>${row.client}</td>
+        <td>$${row.total.toLocaleString()}</td>
+        <td>
+          <select onchange="changeStatus(${row.rowIndex}, this.value)">
+            <option value="Pendiente" ${row.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+            <option value="Pagado" ${row.status === 'Pagado' ? 'selected' : ''}>Pagado</option>
+            <option value="Enviado" ${row.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+            <option value="Entregado" ${row.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+          </select>
+        </td>
+        <td>
+          <a href="https://wa.me/573105825843?text=Hola%20${encodeURIComponent(row.client)},%20tu%20pedido%20${row.id}%20cambió%20de%20estado." target="_blank" class="support-btn" style="font-size:0.8em;"><i class="fab fa-whatsapp"></i> Avisar</a>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function changeStatus(rowIndex, val) {
+    google.script.run.updateStatus(rowIndex, val);
+  }
+
+  function showSection(id) {
+    document.getElementById('home').style.display = (id === 'home') ? 'block' : 'none';
+    document.getElementById('admin-panel').classList.add('hidden');
+    if (id === 'admin') document.getElementById('admin-panel').classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+</script>
